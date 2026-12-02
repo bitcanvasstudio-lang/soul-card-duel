@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -105,6 +105,19 @@ const T = {
   es: { nRank:"Ranking", tag:"Un deckbuilder donde la posición y la dirección hacen el combate más táctico. Flanquea enemigos con 8 direcciones de ataque y combina cartas para ganar en cualquier situación.", lbTitle:"Ranking online",cPlayer:"Jugador",cKD:"K/D",cLast:"Último duelo",cOpp:"Rival", load:"Cargando ranking…",empty:"Aún no hay duelos. ¡Sé el primero!",err:"No se pudo cargar el ranking.",demo:"Datos de ejemplo — conecta la URL de tu script para ver el ranking real.", W:"Victoria",L:"Derrota",prof:"Ver perfil de Steam", c1t:"Comprar en Steam",c1p:"Consigue Soul Card Duel y forja tu leyenda.", c3t:"Comunidad",c3p:"Únete a la conversación en el hub de Steam.",c3b:"Hub de la comunidad", c4t:"Síguenos en X",c4p:"Novedades del desarrollador.",c4b:"Abrir X", vTitle:"Video tutorial",soon:"Video tutorial próximamente", footer:"© Andoryu Learu · Soul Card Duel" }
 };
 const $ = s => document.querySelector(s);
+
+// ===== IMÁGENES FIJAS DE LOS BOTS (1.jpg ... 13.jpg, en la misma carpeta que este index.html) =====
+const BOT_NAMES = ["Kael","Karum","Draven","Thoran","Serkj","Vogel","Ragnar","Vaelor","Magnus","Keldor","Azrak","Malrik","Rykan"];
+const BOT_IMG = {};
+BOT_NAMES.forEach((n, i) => { BOT_IMG[n.toLowerCase()] = (i + 1) + ".jpg"; });
+function botImage(p){
+  // Si tiene un SteamID real es un jugador de verdad: no se toca
+  if (/^7656119\d{10}$/.test(String(p.id || p.steamId || "").trim())) return "";
+  // Acepta "Kael" o "Kael Bot"
+  const k = String(p.nombre || "").toLowerCase().replace(/[^a-z]/g, "").replace(/bot$/, "");
+  return BOT_IMG[k] || "";
+}
+
 let lang = "en", DATA = null, BANNERS = {}, DEMO = false;
 try { lang = localStorage.getItem("lang") || (navigator.language || "en").slice(0,2); } catch (e) { lang = (navigator.language || "en").slice(0,2); }
 if (!T[lang]) lang = "en";
@@ -303,7 +316,8 @@ async function load() {
         ultimoResultado: cleanText(p.ultimoResultado,10),
         ultimoRival: cleanText(p.ultimoRival,30),
         imagen: typeof p.imagen === "string" ? p.imagen.slice(0,500) : "",
-        avatar: avatarDirecto ? avatarDirecto.slice(0,500) : "",
+        // Los bots usan su imagen fija (1.jpg ... 13.jpg); los jugadores reales, su foto de Steam
+        avatar: botImage(p) || (avatarDirecto ? avatarDirecto.slice(0,500) : ""),
         banner: /^[a-z0-9_-]+$/i.test(p.banner || "") ? p.banner : ""
       };
     });
